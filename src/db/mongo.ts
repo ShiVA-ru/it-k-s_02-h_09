@@ -12,6 +12,11 @@ export let postsCollection: Collection<PostDb>;
 export let usersCollection: Collection<UserDb>;
 export let commentsCollection: Collection<CommentDb>;
 export let tokensCollection: Collection<TokenDb>;
+export let requestsCollection: Collection<{
+  ip: string;
+  url: string;
+  date: Date;
+}>;
 
 export async function runDB(url: string) {
   client = new MongoClient(url);
@@ -24,6 +29,7 @@ export async function runDB(url: string) {
   tokensCollection = db.collection<TokenDb>(
     config.tokenBlackListCollectionName,
   );
+  requestsCollection = db.collection(config.requestCollectionName);
 
   try {
     await client.connect();

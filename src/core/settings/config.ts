@@ -12,6 +12,7 @@ const config = {
   commentCollectionName: process.env.COMMENT_COLLECTION_NAME || "",
   tokenBlackListCollectionName:
     process.env.TOKEN_BLACK_LIST_COLLECTION_NAME || "",
+  requestCollectionName: process.env.REQUEST_COLLECTION_NAME || "",
   adminUsername: process.env.ADMIN_USERNAME || "",
   adminPassword: process.env.ADMIN_PASSWORD || "",
   jwtPrivateKey: process.env.JWT_PRIVATE_KEY || "",
@@ -21,6 +22,8 @@ const config = {
   emailPassword: process.env.EMAIL_PASSWORD || "",
   smtpAddress: process.env.SMTP_ADDRESS || "",
   smtpPort: process.env.SMTP_PORT || 465,
+  rateLimitInterval: process.env.RATE_LIMIT_INTERVAL || 10,
+  rateLimitCount: process.env.RATE_LIMIT_COUNT || 5,
 };
 
 export default config;
