@@ -5,4 +5,5 @@ export const RouterPath = {
   auth: "/auth",
   comments: "/comments",
   testing: "/testing",
+  devices: "/security/devices",
 };
