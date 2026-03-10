@@ -4,34 +4,15 @@ import { buildDbQueryOptions } from "../../../core/utils/build-db-query-options"
 import { usersCollection } from "../../../db/mongo";
 import type { MeView } from "../../auth/types/me.view.type";
 import type { UsersQueryInput } from "../types/devices.query.type";
-import type { UserView } from "../types/devices.view.type";
+import type { DeviceView, UserView } from "../types/devices.view.type";
 import { mapUsersToPaginatedView } from "./mappers/users.entity-list-map";
 import { mapEntityToViewModel } from "./mappers/users.entity-map";
 
-export const usersQueryRepository = {
-  async findAll(queryDto: UsersQueryInput): Promise<Paginator<UserView>> {
-    const { skip, limit, sort } = buildDbQueryOptions(queryDto);
-    const searchConditions = [];
+export const devicesQueryRepository = {
+  async findAll(queryDto: UsersQueryInput): Promise<DeviceView> {
+    const filter = {};
 
-    if (queryDto.searchLoginTerm) {
-      searchConditions.push({
-        login: { $regex: queryDto.searchLoginTerm, $options: "i" },
-      });
-    }
-    if (queryDto.searchEmailTerm) {
-      searchConditions.push({
-        email: { $regex: queryDto.searchEmailTerm, $options: "i" },
-      });
-    }
-
-    const filter = searchConditions.length ? { $or: searchConditions } : {};
-
-    const items = await usersCollection
-      .find(filter)
-      .skip(skip)
-      .limit(limit)
-      .sort(sort)
-      .toArray();
+    const items = await usersCollection.find(filter).toArray();
 
     const totalCount = await usersCollection.countDocuments(filter);
 

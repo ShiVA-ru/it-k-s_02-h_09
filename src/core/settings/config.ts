@@ -13,6 +13,7 @@ const config = {
   tokenBlackListCollectionName:
     process.env.TOKEN_BLACK_LIST_COLLECTION_NAME || "",
   requestCollectionName: process.env.REQUEST_COLLECTION_NAME || "",
+  deviceCollectionName: process.env.DEVICE_COLLECTION_NAME || "",
   adminUsername: process.env.ADMIN_USERNAME || "",
   adminPassword: process.env.ADMIN_PASSWORD || "",
   jwtPrivateKey: process.env.JWT_PRIVATE_KEY || "",

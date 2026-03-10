@@ -3,6 +3,7 @@ import config from "../core/settings/config";
 import type { TokenDb } from "../features/auth/types/tokens.db.type";
 import type { BlogDb } from "../features/blogs/types/blogs.db.type";
 import type { CommentDb } from "../features/comments/types/comments.db.type";
+import type { DeviceDb } from "../features/devices/types/devices.db.type";
 import type { PostDb } from "../features/posts/types/posts.db.type";
 import type { UserDb } from "../features/users/types/users.db.type";
 
@@ -17,6 +18,7 @@ export let requestsCollection: Collection<{
   url: string;
   date: Date;
 }>;
+export let devicesCollection: Collection<DeviceDb>;
 
 export async function runDB(url: string) {
   client = new MongoClient(url);
@@ -30,6 +32,7 @@ export async function runDB(url: string) {
     config.tokenBlackListCollectionName,
   );
   requestsCollection = db.collection(config.requestCollectionName);
+  devicesCollection = db.collection(config.deviceCollectionName);
 
   try {
     await client.connect();

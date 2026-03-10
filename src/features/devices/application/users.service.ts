@@ -4,7 +4,7 @@ import dayjs from "dayjs";
 import { ResultStatus } from "../../../core/types/result.code";
 import type { Result } from "../../../core/types/result.type";
 import { bcryptService } from "../../auth/application/bcrypt.service";
-import { usersRepository } from "../repositories/users.repository";
+import { usersRepository } from "../repositories/devices.repository";
 import type { UserDb } from "../types/devices.db.type";
 import type { UserInput } from "../types/devices.input.type";
 
