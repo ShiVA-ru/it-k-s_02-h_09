@@ -3,4 +3,5 @@ export type DeviceDb = {
   title: string;
   lastActiveDate: string;
   deviceId: string;
+  userId: string;
 };

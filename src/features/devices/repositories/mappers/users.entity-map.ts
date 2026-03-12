@@ -1,10 +1,12 @@
 import type { WithId } from "mongodb";
-import type { UserDb } from "../../types/devices.db.type";
-import type { UserView } from "../../types/devices.view.type";
+import type { DeviceDb } from "../../types/devices.db.type";
+import type { DeviceView } from "../../types/devices.view.type";
 
-export const mapEntityToViewModel = (dbEntity: WithId<UserDb>): UserView => ({
-  id: dbEntity._id.toString(),
-  login: dbEntity.login,
-  email: dbEntity.email,
-  createdAt: dbEntity.createdAt.toString(),
+export const mapEntityToViewModel = (
+  dbEntity: WithId<DeviceDb>,
+): DeviceView => ({
+  ip: dbEntity.ip,
+  title: dbEntity.title,
+  lastActiveDate: dbEntity.lastActiveDate,
+  deviceId: dbEntity.deviceId,
 });

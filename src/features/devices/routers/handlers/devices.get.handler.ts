@@ -2,9 +2,8 @@ import type { Request, Response } from "express";
 import { HttpStatus } from "../../../../core/types/http-statuses.types";
 import type { IdType } from "../../../../core/types/id.types";
 import type { RequestWithUserId } from "../../../../core/types/request.types";
-import type { DeviceView } from "../../types/devices.view.type";
-import { devicesCollection } from "../../../../db/mongo";
 import { devicesQueryRepository } from "../../repositories/devices.query.repository";
+import type { DeviceView } from "../../types/devices.view.type";
 
 export async function getUserActiveSessions(
   req: RequestWithUserId<IdType>,

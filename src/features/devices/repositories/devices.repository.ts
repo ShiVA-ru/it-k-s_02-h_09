@@ -1,17 +1,20 @@
-import { ObjectId, type WithId } from "mongodb";
-import { usersCollection } from "../../../db/mongo";
-import type { UserDb } from "../types/devices.db.type";
+import { devicesCollection } from "../../../db/mongo";
+import type { DeviceDb } from "../types/devices.db.type";
 
-export const usersRepository = {
-  async create(dto: UserDb): Promise<string> {
-    const result = await usersCollection.insertOne(dto);
+export const devicesRepository = {
+  async create(dto: DeviceDb): Promise<string> {
+    const result = await devicesCollection.insertOne(dto);
 
     return result.insertedId.toString();
   },
 
-  async deleteById(id: string): Promise<boolean> {
-    const deleteResult = await usersCollection.deleteOne({
-      _id: new ObjectId(id),
+  async deleteSessions(
+    userId: string,
+    currentdeviceId: string,
+  ): Promise<boolean> {
+    const deleteResult = await devicesCollection.deleteMany({
+      userId,
+      deviceId: { $ne: currentdeviceId },
     });
 
     if (deleteResult.deletedCount < 1) {
@@ -21,88 +24,12 @@ export const usersRepository = {
     return true;
   },
 
-  async findByLoginOrEmail(
-    loginOrEmail: string,
-  ): Promise<WithId<UserDb> | null> {
-    return usersCollection.findOne({
-      $or: [{ email: loginOrEmail }, { login: loginOrEmail }],
+  async deleteSessionById(deviceId: string): Promise<boolean> {
+    const deleteResult = await devicesCollection.deleteMany({
+      deviceId,
     });
-  },
 
-  async isExistByLoginOrEmail(
-    login: string,
-    email: string,
-  ): Promise<WithId<UserDb> | null> {
-    return usersCollection.findOne({
-      $or: [{ login }, { email }],
-    });
-  },
-
-  async isExistByLogin(login: string): Promise<WithId<UserDb> | null> {
-    return usersCollection.findOne({ login });
-  },
-
-  async isExistByEmail(email: string): Promise<WithId<UserDb> | null> {
-    return usersCollection.findOne({ email });
-  },
-
-  async findOneById(id: string): Promise<UserDb | null> {
-    const item = await usersCollection.findOne({ _id: new ObjectId(id) });
-
-    if (!item) {
-      return null;
-    }
-
-    return item;
-  },
-
-  async findOneByConfirmationCode(
-    code: string,
-  ): Promise<WithId<UserDb> | null> {
-    const item = await usersCollection.findOne({ confirmationCode: code });
-
-    if (!item) {
-      return null;
-    }
-
-    return item;
-  },
-
-  async updateUserConfirmationData(_id: ObjectId): Promise<boolean> {
-    const updateResult = await usersCollection.updateOne(
-      { _id },
-      {
-        $set: {
-          confirmationCode: null,
-          confirmationCodeExpirationDate: null,
-          isEmailConfirmed: true,
-        },
-      },
-    );
-
-    if (updateResult.matchedCount < 1) {
-      return false;
-    }
-
-    return true;
-  },
-
-  async updateUserConfirmationCode(
-    _id: ObjectId,
-    confirmationCode: string,
-    confirmationCodeExpirationDate: string,
-  ): Promise<boolean> {
-    const updateResult = await usersCollection.updateOne(
-      { _id },
-      {
-        $set: {
-          confirmationCode,
-          confirmationCodeExpirationDate,
-        },
-      },
-    );
-
-    if (updateResult.matchedCount < 1) {
+    if (deleteResult.deletedCount < 1) {
       return false;
     }
 
