@@ -7,6 +7,6 @@ export const mapEntityToViewModel = (
 ): DeviceView => ({
   ip: dbEntity.ip,
   title: dbEntity.title,
-  lastActiveDate: dbEntity.lastActiveDate,
+  lastActiveDate: new Date(dbEntity.iat).toISOString(),
   deviceId: dbEntity.deviceId,
 });

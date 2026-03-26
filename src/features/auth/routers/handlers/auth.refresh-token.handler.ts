@@ -4,20 +4,31 @@ import type { IdType } from "../../../../core/types/id.types";
 import type { RequestWithUserId } from "../../../../core/types/request.types";
 import { isSuccessResult } from "../../../../core/utils/type-guards";
 import { authService } from "../../application/auth.service";
+import { deviceService } from "../../../devices/application/devices.service";
 
 export const refreshTokenHandler = async (
   req: RequestWithUserId<IdType>,
   res: Response,
 ) => {
   try {
-    const userId = req.user?.id;
+    const { userId, deviceId, iat } = req.refreshTokenPayload;
     const refreshToken = req.cookies.refreshToken;
 
-    if (!userId || !refreshToken) {
+    if (!userId || !refreshToken || !deviceId) {
       return res.sendStatus(HttpStatus.Unauthorized);
     }
 
-    const result = await authService.updateTokens(refreshToken, userId);
+    const isSessionExist = await deviceService.findById(deviceId, iat);
+
+    if (!isSessionExist) {
+      return res.sendStatus(HttpStatus.Unauthorized);
+    }
+
+    const result = await authService.updateTokens(
+      refreshToken,
+      userId,
+      deviceId,
+    );
 
     if (!isSuccessResult(result)) {
       return res.sendStatus(HttpStatus.Unauthorized);

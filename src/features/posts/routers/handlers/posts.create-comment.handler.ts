@@ -14,7 +14,7 @@ export async function createPostCommentHandler(
   res: Response<CommentView>,
 ) {
   try {
-    const userId = req.user?.id;
+    const userId = req.userId;
 
     if (!userId) {
       return res.sendStatus(HttpStatus.NotFound);

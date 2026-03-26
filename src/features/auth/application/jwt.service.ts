@@ -1,24 +1,39 @@
 import jwt from "jsonwebtoken";
 import config from "../../../core/settings/config";
-import type { IdType } from "../../../core/types/id.types";
 import { ResultStatus } from "../../../core/types/result.code";
 import type { Result } from "../../../core/types/result.type";
+import type { TokenPair } from "../types/token-pair.type";
+import type {
+  AccessTokenPayload,
+  RefreshTokenPayload,
+} from "../types/token-payload.type";
 
 export const jwtService = {
-  async createToken(
+  async generateTokens(
     userId: string,
-    tokenExpireTime: number,
-  ): Promise<Result<string | null>> {
+    deviceId: string,
+    iat: number,
+  ): Promise<Result<TokenPair | null>> {
+    const now = Math.floor(Date.now() / 1000);
+
     try {
-      const token = jwt.sign({ id: userId }, config.jwtPrivateKey, {
-        expiresIn: tokenExpireTime,
+      const accessToken = jwt.sign({ userId }, config.jwtPrivateKey, {
+        expiresIn: +config.accessTokenExpireTime,
       });
-      console.log("tokenExpireTime", tokenExpireTime);
+
+      const refreshToken = jwt.sign(
+        { userId, deviceId, iat },
+        config.jwtPrivateKey,
+        {
+          expiresIn: +config.refreshTokenExpireTime,
+          // noTimestamp: true
+        },
+      );
 
       return {
         status: ResultStatus.Success,
         extensions: [],
-        data: token,
+        data: { accessToken, refreshToken, iat: now },
       };
     } catch (error) {
       console.error(error);
@@ -31,17 +46,48 @@ export const jwtService = {
     }
   },
 
-  async verifyToken(token: string): Promise<Result<IdType | null>> {
+  async verifyAccessToken(
+    token: string,
+  ): Promise<Result<AccessTokenPayload | null>> {
     try {
-      const verified = jwt.verify(token, config.jwtPrivateKey) as {
-        id: string;
-      };
-      console.log(jwt.decode(token));
-      console.log(verified);
+      const verified = jwt.verify(
+        token,
+        config.jwtPrivateKey,
+      ) as AccessTokenPayload;
+
+      console.log("decode", jwt.decode(token));
+      console.log("verified", verified);
       return {
         status: ResultStatus.Success,
         extensions: [],
         data: verified,
+      };
+    } catch (error) {
+      console.error(error);
+      return {
+        status: ResultStatus.Forbidden,
+        errorMessage: "Can't verified token",
+        extensions: [],
+        data: null,
+      };
+    }
+  },
+
+  async verifyRefreshToken(
+    token: string,
+  ): Promise<Result<RefreshTokenPayload | null>> {
+    try {
+      const decoded = jwt.verify(
+        token,
+        config.jwtPrivateKey,
+      ) as RefreshTokenPayload;
+
+      console.log("decoded", jwt.decode(token));
+      console.log("decoded", decoded);
+      return {
+        status: ResultStatus.Success,
+        extensions: [],
+        data: decoded,
       };
     } catch (error) {
       console.error(error);

@@ -2,18 +2,30 @@ import type { Response } from "express";
 import { HttpStatus } from "../../../../core/types/http-statuses.types";
 import type { RequestWithParams } from "../../../../core/types/request.types";
 import type { URIParamsId } from "../../../../core/types/uri-params.type";
-import { usersService } from "../../application/users.service";
+import { deviceService } from "../../application/devices.service";
 
-export async function deleteUserHandler(
+export async function deleteDeviceByIdHandler(
   req: RequestWithParams<URIParamsId>,
   res: Response,
 ) {
   try {
-    const isDeleted = await usersService.deleteById(req.params.id);
+    const deviceId = req.params.id;
+    const userId = req.refreshTokenPayload.userId;
+
+    const findEntity = await deviceService.findByDeviceId(deviceId);
+
+    if (!userId || !findEntity) {
+      return res.sendStatus(HttpStatus.NotFound);
+    }
+
+    if (findEntity.userId !== userId) {
+      return res.sendStatus(HttpStatus.Forbidden);
+    }
+
+    const isDeleted = await deviceService.deleteOneById(req.params.id, userId);
 
     if (!isDeleted) {
-      res.sendStatus(HttpStatus.NotFound);
-      return;
+      return res.sendStatus(HttpStatus.NotFound);
     }
 
     return res.sendStatus(HttpStatus.NoContent);

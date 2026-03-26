@@ -97,7 +97,7 @@ export const commentsService = {
     };
   },
 
-  async deleteById(userId: string, id: string): Promise<Result<true>> {
+  async deleteOneById(userId: string, id: string): Promise<Result<true>> {
     const deletedEntity = await commentsRepository.findOneById(id);
 
     if (!deletedEntity) {
@@ -118,7 +118,7 @@ export const commentsService = {
       };
     }
 
-    const isDeleted = await commentsRepository.deleteById(id);
+    const isDeleted = await commentsRepository.deleteOneById(id);
 
     if (!isDeleted) {
       return {

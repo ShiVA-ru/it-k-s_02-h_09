@@ -1,19 +1,22 @@
-import type { Response } from "express";
+import type { Request, Response } from "express";
 import { HttpStatus } from "../../../../core/types/http-statuses.types";
-import type { RequestWithParams } from "../../../../core/types/request.types";
-import type { URIParamsId } from "../../../../core/types/uri-params.type";
-import { usersService } from "../../application/users.service";
+import { deviceService } from "../../application/devices.service";
 
-export async function deleteUserHandler(
-  req: RequestWithParams<URIParamsId>,
-  res: Response,
-) {
+export async function deleteDevicesHandler(req: Request, res: Response) {
   try {
-    const isDeleted = await usersService.deleteById(req.params.id);
+    console.log("delete all devices by userId");
+    const userId = req.userId;
+    const deviceId = req.deviceId;
+
+    if (!userId || !deviceId) {
+      return res.sendStatus(HttpStatus.NotFound);
+    }
+    console.log("userId", userId);
+
+    const isDeleted = await deviceService.deleteOther(userId, deviceId);
 
     if (!isDeleted) {
-      res.sendStatus(HttpStatus.NotFound);
-      return;
+      return res.sendStatus(HttpStatus.NotFound);
     }
 
     return res.sendStatus(HttpStatus.NoContent);

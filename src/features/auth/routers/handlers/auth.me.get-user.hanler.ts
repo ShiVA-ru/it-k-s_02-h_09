@@ -11,8 +11,7 @@ export async function getMeHandler(
   res: Response<MeView | validationErrorsDto>,
 ) {
   try {
-    const userId = req.user?.id;
-    console.log(userId);
+    const userId = req.userId;
 
     if (!userId) {
       res.sendStatus(HttpStatus.NotFound);

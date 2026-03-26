@@ -38,8 +38,8 @@ export const usersService = {
     };
   },
 
-  async deleteById(id: string): Promise<boolean> {
-    return await usersRepository.deleteById(id);
+  async deleteOneById(id: string): Promise<boolean> {
+    return await usersRepository.deleteOneById(id);
   },
 
   async findById(id: string): Promise<UserDb | null> {

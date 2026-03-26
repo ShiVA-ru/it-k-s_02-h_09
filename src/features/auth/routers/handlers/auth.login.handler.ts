@@ -1,9 +1,9 @@
 import type { Response } from "express";
 import { HttpStatus } from "../../../../core/types/http-statuses.types";
 import type { RequestWithBody } from "../../../../core/types/request.types";
+import { isSuccessResult } from "../../../../core/utils/type-guards";
 import { authService } from "../../application/auth.service";
 import type { LoginInput } from "../../types/login.input.type";
-import { isSuccessResult } from "../../../../core/utils/type-guards";
 
 export const loginHandler = async (
   req: RequestWithBody<LoginInput>,
@@ -11,8 +11,13 @@ export const loginHandler = async (
 ) => {
   try {
     const { loginOrEmail, password } = req.body;
+    console.log("req.deviceMeta", req.deviceMeta);
 
-    const result = await authService.loginUser(loginOrEmail, password);
+    const result = await authService.loginUser(
+      loginOrEmail,
+      password,
+      req.deviceMeta,
+    );
 
     if (!isSuccessResult(result)) {
       return res.sendStatus(HttpStatus.Unauthorized);

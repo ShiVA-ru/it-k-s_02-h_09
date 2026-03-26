@@ -27,7 +27,7 @@ export const commentsRepository = {
     return true;
   },
 
-  async deleteById(id: string): Promise<boolean> {
+  async deleteOneById(id: string): Promise<boolean> {
     const deleteResult = await commentsCollection.deleteOne({
       _id: new ObjectId(id),
     });

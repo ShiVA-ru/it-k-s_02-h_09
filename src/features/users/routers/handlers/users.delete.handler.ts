@@ -9,7 +9,7 @@ export async function deleteUserHandler(
   res: Response,
 ) {
   try {
-    const isDeleted = await usersService.deleteById(req.params.id);
+    const isDeleted = await usersService.deleteOneById(req.params.id);
 
     if (!isDeleted) {
       res.sendStatus(HttpStatus.NotFound);

@@ -1,4 +1,4 @@
-import type { Request, Response } from "express";
+import type { Response } from "express";
 import { HttpStatus } from "../../../../core/types/http-statuses.types";
 import type { IdType } from "../../../../core/types/id.types";
 import type { RequestWithUserId } from "../../../../core/types/request.types";
@@ -10,11 +10,10 @@ export async function getUserActiveSessions(
   res: Response<DeviceView[]>,
 ) {
   try {
-    const userId = req.user?.id;
+    const userId = req.refreshTokenPayload.userId;
 
     if (!userId) {
-      res.sendStatus(HttpStatus.NotFound);
-      return;
+      return res.sendStatus(HttpStatus.NotFound);
     }
 
     const devicesListOutput = await devicesQueryRepository.findAll(userId);

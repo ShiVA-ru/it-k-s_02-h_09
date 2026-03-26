@@ -3,6 +3,7 @@ import { HttpStatus } from "../core/types/http-statuses.types";
 import {
   blogsCollection,
   commentsCollection,
+  devicesCollection,
   postsCollection,
   tokensCollection,
   usersCollection,
@@ -21,6 +22,7 @@ testingRouter.delete("/all-data", async (_req: Request, res: Response) => {
   await usersCollection.drop();
   await commentsCollection.drop();
   await tokensCollection.drop();
+  await devicesCollection.drop();
 
   res.sendStatus(HttpStatus.NoContent);
 });

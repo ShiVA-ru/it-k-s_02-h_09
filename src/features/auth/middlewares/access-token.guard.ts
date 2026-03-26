@@ -20,14 +20,13 @@ export const accessTokenGuardMiddleware = async (
     return;
   }
 
-  const result = await jwtService.verifyToken(token);
+  const result = await jwtService.verifyAccessToken(token);
 
   if (!isSuccessResult(result)) {
     res.sendStatus(HttpStatus.Unauthorized);
     return;
   }
-  console.log(result);
 
-  req.user = { id: result.data.id };
+  req.userId = result.data.userId;
   next();
 };

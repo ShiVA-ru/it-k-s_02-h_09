@@ -12,7 +12,7 @@ export async function deleteCommentHandler(
   res: Response,
 ) {
   try {
-    const userId = req.user?.id;
+    const userId = req.userId;
 
     if (!userId) {
       res.status(HttpStatus.NotFound).send({
@@ -21,7 +21,7 @@ export async function deleteCommentHandler(
       return;
     }
 
-    const deletedResult = await commentsService.deleteById(
+    const deletedResult = await commentsService.deleteOneById(
       userId,
       req.params.id,
     );

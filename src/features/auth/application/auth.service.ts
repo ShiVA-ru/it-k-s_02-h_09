@@ -1,11 +1,13 @@
-import config from "../../../core/settings/config";
+import type { DeviceMeta } from "../../../core/types/device-meta.types";
 import { ResultStatus } from "../../../core/types/result.code";
 import type { Result } from "../../../core/types/result.type";
 import { isSuccessResult } from "../../../core/utils/type-guards";
+import { deviceService } from "../../devices/application/devices.service";
 import { mapEntityToViewModel } from "../../users/repositories/mappers/users.entity-map";
 import { usersRepository } from "../../users/repositories/users.repository";
 import type { UserView } from "../../users/types/users.view.type";
 import { tokenBlackListRepository } from "../repositories/tokens.repository";
+import type { TokenPair } from "../types/token-pair.type";
 import { bcryptService } from "./bcrypt.service";
 import { jwtService } from "./jwt.service";
 
@@ -13,7 +15,10 @@ export const authService = {
   async loginUser(
     loginOrEmail: string,
     password: string,
-  ): Promise<Result<{ accessToken: string; refreshToken: string } | null>> {
+    deviceMeta: DeviceMeta,
+  ): Promise<Result<TokenPair | null>> {
+    const now = Math.floor(Date.now() / 1000);
+
     const userCredentialsResult = await this.checkUserCredentials(
       loginOrEmail,
       password,
@@ -27,28 +32,30 @@ export const authService = {
         data: null,
       };
     }
-
     const userId = userCredentialsResult.data.id;
-    const accessTokenResult = await jwtService.createToken(
-      userId,
-      +config.accessTokenExpireTime,
+
+    const createSessionResult = await deviceService.create(
+      {
+        ...deviceMeta,
+        userId,
+      },
+      now,
     );
 
-    if (!isSuccessResult(accessTokenResult)) {
+    if (!isSuccessResult(createSessionResult)) {
       return {
         status: ResultStatus.Forbidden,
-        errorMessage: "Can't create jwt token",
+        errorMessage: "Credentials is not correct",
         extensions: [],
         data: null,
       };
     }
 
-    const refreshTokenResult = await jwtService.createToken(
-      userId,
-      +config.refreshTokenExpireTime,
-    );
+    const deviceId = createSessionResult.data.insertedId;
 
-    if (!isSuccessResult(refreshTokenResult)) {
+    const tokensResult = await jwtService.generateTokens(userId, deviceId, now);
+
+    if (!isSuccessResult(tokensResult)) {
       return {
         status: ResultStatus.Forbidden,
         errorMessage: "Can't create jwt token",
@@ -61,8 +68,9 @@ export const authService = {
       status: ResultStatus.Success,
       extensions: [],
       data: {
-        accessToken: accessTokenResult.data,
-        refreshToken: refreshTokenResult.data,
+        accessToken: tokensResult.data.accessToken,
+        refreshToken: tokensResult.data.refreshToken,
+        iat: now,
       },
     };
   },
@@ -136,13 +144,13 @@ export const authService = {
   async updateTokens(
     refreshToken: string,
     userId: string,
-  ): Promise<Result<{ accessToken: string; refreshToken: string } | null>> {
-    const accessTokenResult = await jwtService.createToken(
-      userId,
-      +config.accessTokenExpireTime,
-    );
+    deviceId: string,
+  ): Promise<Result<TokenPair | null>> {
+    const now = Math.floor(Date.now() / 1000);
 
-    if (!isSuccessResult(accessTokenResult)) {
+    const tokensResult = await jwtService.generateTokens(userId, deviceId, now);
+
+    if (!isSuccessResult(tokensResult)) {
       return {
         status: ResultStatus.Forbidden,
         errorMessage: "Can't create jwt token",
@@ -153,26 +161,13 @@ export const authService = {
 
     await tokenBlackListRepository.addToList({ refreshToken });
 
-    const refreshTokenResult = await jwtService.createToken(
-      userId,
-      +config.refreshTokenExpireTime,
-    );
-
-    if (!isSuccessResult(refreshTokenResult)) {
-      return {
-        status: ResultStatus.Forbidden,
-        errorMessage: "Can't create jwt token",
-        extensions: [],
-        data: null,
-      };
-    }
-
     return {
       status: ResultStatus.Success,
       extensions: [],
       data: {
-        accessToken: accessTokenResult.data,
-        refreshToken: refreshTokenResult.data,
+        accessToken: tokensResult.data.accessToken,
+        refreshToken: tokensResult.data.refreshToken,
+        iat: now,
       },
     };
   },

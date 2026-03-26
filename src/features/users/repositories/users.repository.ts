@@ -9,7 +9,7 @@ export const usersRepository = {
     return result.insertedId.toString();
   },
 
-  async deleteById(id: string): Promise<boolean> {
+  async deleteOneById(id: string): Promise<boolean> {
     const deleteResult = await usersCollection.deleteOne({
       _id: new ObjectId(id),
     });

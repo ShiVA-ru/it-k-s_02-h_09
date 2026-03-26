@@ -3,6 +3,7 @@ import { rateLimitGuardMiddleware } from "../../../core/middlewares/guards/rate-
 import { inputValidationResultMiddleware } from "../../../core/middlewares/validation/input-validation-result.middleware";
 import { userInputDtoValidation } from "../../users/validation/users.input-dto.validation.middleware";
 import { accessTokenGuardMiddleware } from "../middlewares/access-token.guard";
+import { deviceMetaMiddleware } from "../../../core/middlewares/device-meta.middleware";
 import { refreshTokenGuardMiddleware } from "../middlewares/refresh-token.guard";
 import { loginInputDtoValidation } from "../validation/auth.input-dto.validation.middleware";
 import { confirmationCodeValidation } from "../validation/auth.registration-confirm.validation.middleware";
@@ -23,6 +24,7 @@ authRouter
     rateLimitGuardMiddleware,
     loginInputDtoValidation,
     inputValidationResultMiddleware,
+    deviceMetaMiddleware,
     loginHandler,
   )
   .post("/logout", refreshTokenGuardMiddleware, logoutHandler)

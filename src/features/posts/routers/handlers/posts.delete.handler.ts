@@ -9,7 +9,7 @@ export async function deletePostHandler(
   res: Response,
 ) {
   try {
-    const isDeleted = await postsService.deleteById(req.params.id);
+    const isDeleted = await postsService.deleteOneById(req.params.id);
 
     if (!isDeleted) {
       return res.sendStatus(HttpStatus.NotFound);

@@ -19,7 +19,7 @@ export const blogsService = {
     return await blogsRepository.updateById(id, dto);
   },
 
-  async deleteById(id: string): Promise<boolean> {
-    return await blogsRepository.deleteById(id);
+  async deleteOneById(id: string): Promise<boolean> {
+    return await blogsRepository.deleteOneById(id);
   },
 };

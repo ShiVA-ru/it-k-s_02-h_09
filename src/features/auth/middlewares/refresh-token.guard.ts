@@ -2,7 +2,7 @@ import type { NextFunction, Request, Response } from "express";
 import { HttpStatus } from "../../../core/types/http-statuses.types";
 import { isSuccessResult } from "../../../core/utils/type-guards";
 import { usersService } from "../../users/application/users.service";
-import { authService } from "../application/auth.service";
+// import { authService } from "../application/auth.service";
 import { jwtService } from "../application/jwt.service";
 
 export const refreshTokenGuardMiddleware = async (
@@ -16,13 +16,15 @@ export const refreshTokenGuardMiddleware = async (
     return res.sendStatus(HttpStatus.Unauthorized);
   }
 
-  const verifyResult = await jwtService.verifyToken(token);
+  const verifyResult = await jwtService.verifyRefreshToken(token);
 
   if (!isSuccessResult(verifyResult)) {
     return res.sendStatus(HttpStatus.Unauthorized);
   }
 
-  const userId = verifyResult.data.id;
+  const userId = verifyResult.data.userId;
+  const deviceId = verifyResult.data.deviceId;
+  const iat = verifyResult.data.iat;
 
   const userEntity = await usersService.findById(userId);
 
@@ -30,12 +32,18 @@ export const refreshTokenGuardMiddleware = async (
     return res.sendStatus(HttpStatus.Unauthorized);
   }
 
-  const isTokenBlacklisted = await authService.isTokenBlacklisted(token);
+  // const isTokenBlacklisted = await authService.isTokenBlacklisted(token);
 
-  if (isSuccessResult(isTokenBlacklisted) && isTokenBlacklisted.data) {
-    return res.sendStatus(HttpStatus.Unauthorized);
-  }
+  // if (isSuccessResult(isTokenBlacklisted) && isTokenBlacklisted.data) {
+  //   return res.sendStatus(HttpStatus.Unauthorized);
+  // }
 
-  req.user = { id: userId };
+  req.refreshTokenPayload = {
+    userId,
+    deviceId,
+    iat,
+  };
+  // req.userId = userId;
+  // req.deviceId = deviceId;
   next();
 };

@@ -45,8 +45,8 @@ export const postsService = {
     return { notFound: false, entity: null };
   },
 
-  async deleteById(id: string): Promise<boolean> {
-    return await postsRepository.deleteById(id);
+  async deleteOneById(id: string): Promise<boolean> {
+    return await postsRepository.deleteOneById(id);
   },
 
   // async findPostByBlogId(

@@ -29,7 +29,7 @@ export const blogsRepository = {
     return true;
   },
 
-  async deleteById(id: string): Promise<boolean> {
+  async deleteOneById(id: string): Promise<boolean> {
     const deleteResult = await blogsCollection.deleteOne({
       _id: new ObjectId(id),
     });

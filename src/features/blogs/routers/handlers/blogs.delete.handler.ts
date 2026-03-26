@@ -9,7 +9,7 @@ export async function deleteBlogHandler(
   res: Response,
 ) {
   try {
-    const isDeleted = await blogsService.deleteById(req.params.id);
+    const isDeleted = await blogsService.deleteOneById(req.params.id);
 
     if (!isDeleted) {
       res.sendStatus(HttpStatus.NotFound);
