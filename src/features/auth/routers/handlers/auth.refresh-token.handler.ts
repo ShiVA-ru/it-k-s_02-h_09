@@ -12,9 +12,8 @@ export const refreshTokenHandler = async (
 ) => {
   try {
     const { userId, deviceId, iat } = req.refreshTokenPayload;
-    const refreshToken = req.cookies.refreshToken;
 
-    if (!userId || !refreshToken || !deviceId) {
+    if (!userId || !deviceId) {
       return res.sendStatus(HttpStatus.Unauthorized);
     }
 
@@ -24,11 +23,7 @@ export const refreshTokenHandler = async (
       return res.sendStatus(HttpStatus.Unauthorized);
     }
 
-    const result = await authService.updateTokens(
-      refreshToken,
-      userId,
-      deviceId,
-    );
+    const result = await authService.updateTokens(userId, deviceId);
 
     if (!isSuccessResult(result)) {
       return res.sendStatus(HttpStatus.Unauthorized);

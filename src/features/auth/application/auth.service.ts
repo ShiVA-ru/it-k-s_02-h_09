@@ -3,6 +3,7 @@ import { ResultStatus } from "../../../core/types/result.code";
 import type { Result } from "../../../core/types/result.type";
 import { isSuccessResult } from "../../../core/utils/type-guards";
 import { deviceService } from "../../devices/application/devices.service";
+import { devicesRepository } from "../../devices/repositories/devices.repository";
 import { mapEntityToViewModel } from "../../users/repositories/mappers/users.entity-map";
 import { usersRepository } from "../../users/repositories/users.repository";
 import type { UserView } from "../../users/types/users.view.type";
@@ -142,7 +143,6 @@ export const authService = {
   },
 
   async updateTokens(
-    refreshToken: string,
     userId: string,
     deviceId: string,
   ): Promise<Result<TokenPair | null>> {
@@ -159,7 +159,16 @@ export const authService = {
       };
     }
 
-    await tokenBlackListRepository.addToList({ refreshToken });
+    const isUpdated = await devicesRepository.update(deviceId, now);
+
+    if (!isUpdated) {
+      return {
+        status: ResultStatus.NotFound,
+        errorMessage: "Can't create jwt token",
+        extensions: [],
+        data: null,
+      };
+    }
 
     return {
       status: ResultStatus.Success,

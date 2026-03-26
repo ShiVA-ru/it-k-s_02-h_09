@@ -9,16 +9,12 @@ export const devicesRepository = {
     return result.insertedId.toString();
   },
 
-  async update(deviceId: string, dto: DeviceDb): Promise<boolean> {
+  async update(deviceId: string, iat: number): Promise<boolean> {
     const updateResult = await devicesCollection.updateOne(
       { deviceId },
       {
         $set: {
-          ip: dto.ip,
-          title: dto.title,
-          lastActiveDate: dto.iat,
-          expiresDate: dto.expiresDate,
-          deviceId: dto.deviceId,
+          iat,
         },
       },
     );
