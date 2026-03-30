@@ -1,17 +1,24 @@
 import type { Request, Response } from "express";
 import { HttpStatus } from "../../../../core/types/http-statuses.types";
 import { isSuccessResult } from "../../../../core/utils/type-guards";
+import { deviceService } from "../../../devices/application/devices.service";
 import { authService } from "../../application/auth.service";
 
 export const logoutHandler = async (req: Request, res: Response) => {
   try {
-    const refreshToken = req.cookies.refreshToken;
+    const { userId, deviceId, iat } = req.refreshTokenPayload;
 
-    if (!refreshToken) {
+    if (!userId || !deviceId) {
       return res.sendStatus(HttpStatus.Unauthorized);
     }
 
-    const result = await authService.logoutUser(refreshToken);
+    const isSessionExist = await deviceService.findById(deviceId, iat);
+
+    if (!isSessionExist) {
+      return res.sendStatus(HttpStatus.Unauthorized);
+    }
+
+    const result = await authService.logoutByDevice(userId, deviceId);
 
     if (!isSuccessResult(result)) {
       return res.sendStatus(HttpStatus.Unauthorized);

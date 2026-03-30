@@ -7,7 +7,6 @@ import { devicesRepository } from "../../devices/repositories/devices.repository
 import { mapEntityToViewModel } from "../../users/repositories/mappers/users.entity-map";
 import { usersRepository } from "../../users/repositories/users.repository";
 import type { UserView } from "../../users/types/users.view.type";
-import { tokenBlackListRepository } from "../repositories/tokens.repository";
 import type { TokenPair } from "../types/token-pair.type";
 import { bcryptService } from "./bcrypt.service";
 import { jwtService } from "./jwt.service";
@@ -76,23 +75,36 @@ export const authService = {
     };
   },
 
-  async logoutUser(refreshToken: string): Promise<Result<true | null>> {
-    const result = await tokenBlackListRepository.addToList({ refreshToken });
+  async logoutByDevice(
+    userId: string,
+    deviceId: string,
+  ): Promise<Result<true | null>> {
+    try {
+      const isDeleted = await devicesRepository.deleteOneById(deviceId, userId);
 
-    if (!result) {
+      if (!isDeleted) {
+        return {
+          status: ResultStatus.NotFound,
+          errorMessage: "Device not found",
+          extensions: [],
+          data: null,
+        };
+      }
+
       return {
-        status: ResultStatus.Forbidden,
-        errorMessage: "Can't delete jwt token",
+        status: ResultStatus.Success,
+        extensions: [],
+        data: true,
+      };
+    } catch (error) {
+      console.error(error);
+      return {
+        status: ResultStatus.InternalServerError,
+        errorMessage: "InternalServerError",
         extensions: [],
         data: null,
       };
     }
-
-    return {
-      status: ResultStatus.Success,
-      extensions: [],
-      data: true,
-    };
   },
 
   async checkUserCredentials(
@@ -126,19 +138,6 @@ export const authService = {
       status: ResultStatus.Success,
       extensions: [],
       data: mapEntityToViewModel(user),
-    };
-  },
-
-  async isTokenBlacklisted(
-    refreshToken: string,
-  ): Promise<Result<boolean | null>> {
-    const isExistInBlackList =
-      await tokenBlackListRepository.findOneByToken(refreshToken);
-
-    return {
-      status: ResultStatus.Success,
-      extensions: [],
-      data: isExistInBlackList,
     };
   },
 

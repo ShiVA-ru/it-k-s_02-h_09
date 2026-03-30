@@ -5,7 +5,6 @@ import {
   commentsCollection,
   devicesCollection,
   postsCollection,
-  tokensCollection,
   usersCollection,
 } from "../db/mongo";
 
@@ -21,7 +20,6 @@ testingRouter.delete("/all-data", async (_req: Request, res: Response) => {
   await blogsCollection.drop();
   await usersCollection.drop();
   await commentsCollection.drop();
-  await tokensCollection.drop();
   await devicesCollection.drop();
 
   res.sendStatus(HttpStatus.NoContent);
